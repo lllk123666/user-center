@@ -1,5 +1,4 @@
 package com.yupi.usercenterbackend.service.impl;
-import java.util.Date;
 
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -12,6 +11,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.util.DigestUtils;
+
+import static com.yupi.usercenterbackend.constant.UserConstant.USER_LOGIN_STATE;
 
 /**
  * 用户服务实现类
@@ -33,10 +34,6 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
      */
     private static final String salt = "yupi";
 
-    /**
-     * 用户登录态键
-     */
-    private static final String USER_LOGIN_STATE = "userLoginState";
 
     @Override
     public long userRegister(String userAccount, String userPassword, String checkPassword) {
@@ -109,19 +106,29 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User>
             return null;
         }
         //3.用户脱敏
-        User safatyuser=new User();
-        safatyuser.setId(user.getId());
-        safatyuser.setUsername(user.getUsername());
-        safatyuser.setUserAccount(user.getUserAccount());
-        safatyuser.setAvatarUrl(user.getAvatarUrl());
-        safatyuser.setGender(user.getGender());
-        safatyuser.setPhone(user.getPhone());
-        safatyuser.setEmail(user.getEmail());
-        safatyuser.setUserStatus(user.getUserStatus());
-        safatyuser.setCreateTime(user.getCreateTime());
+        User safetyuser = getSafetyUser(user);
         //4.记录用户的登录态
-        request.getSession().setAttribute(USER_LOGIN_STATE, safatyuser);
-        return safatyuser;
+        request.getSession().setAttribute(USER_LOGIN_STATE, safetyuser);
+        return safetyuser;
+    }
+
+    /**
+     * 用户脱敏的方法
+     */
+    @Override
+    public User getSafetyUser(User originUser) {
+        User safetyuser = new User();
+        safetyuser.setId(originUser.getId());
+        safetyuser.setUsername(originUser.getUsername());
+        safetyuser.setUserAccount(originUser.getUserAccount());
+        safetyuser.setAvatarUrl(originUser.getAvatarUrl());
+        safetyuser.setGender(originUser.getGender());
+        safetyuser.setPhone(originUser.getPhone());
+        safetyuser.setEmail(originUser.getEmail());
+        safetyuser.setUserRole(originUser.getUserRole());
+        safetyuser.setUserStatus(originUser.getUserStatus());
+        safetyuser.setCreateTime(originUser.getCreateTime());
+        return safetyuser;
     }
 }
 
