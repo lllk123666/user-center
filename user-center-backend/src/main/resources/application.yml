@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: user-center-backend
+  # DataSource Config
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver # 关键点：MySQL 8+ 推荐使用这个
+    url: jdbc:mysql://localhost:3306/user-center
+    username: root
+    password: 123456
+server:
+  port: 8080
+mybatis-plus:
+  global-config:
+    db-config:
+      logic-delete-field: is_delete # 全局逻辑删除字段名(deleted为实体类属性名称)
+      logic-delete-value: 1 # 逻辑已删除值。可选，默认值为 1
+      logic-not-delete-value: 0 # 逻辑未删除值。可选，默认值为 0
